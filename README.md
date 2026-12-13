@@ -1,13 +1,15 @@
 # Plant Pathology Classification - Apple Leaf Diseases 🍎🌿
 
-A PyTorch-based deep learning model for detecting apple leaf diseases (healthy, multiple_diseases, rust, scab) using a pre-trained SE-ResNeXt50 architecture. This project includes data exploration, augmentation, stratified data splitting, model training, evaluation, and a pipeline for generating submission-ready predictions.
+A deep learning project for classifying apple leaf diseases (`healthy`, `multiple_diseases`, `rust`, `scab`) on the Kaggle Plant Pathology 2020 (FGVC7) dataset, comparing a transfer-learned PyTorch ResNeXt-50 model (`SEResNeXt50.ipynb`, using `torchvision.models.resnext50_32x4d`) with a custom 4-block TensorFlow/Keras CNN (`plant_pathology.ipynb`). This repository includes exploratory data analysis, data augmentation, stratified splitting, training, per-class evaluation, and Kaggle submission generation.
 
 PyTorch License: MIT Kaggle Dataset
 
 ## Key Features
 
-*   **Model:** Pre-trained SE-ResNeXt50 (specifically `resnext50_32x4d` from `torchvision.models`) with a custom classification head.
-*   **Framework:** PyTorch.
+*   **Models:**
+    *   **PyTorch Transfer Learning (`SEResNeXt50.ipynb`):** Pre-trained **ResNeXt-50 (`resnext50_32x4d`)** from `torchvision.models` with a dropout + linear classification head (`BCEWithLogitsLoss`, Adam, `ReduceLROnPlateau`). *(Note: `torchvision`'s `resnext50_32x4d` is standard ResNeXt-50 without Squeeze-and-Excitation blocks; the notebook filename is kept for repository compatibility.)*
+    *   **TensorFlow/Keras Baseline (`plant_pathology.ipynb`):** Custom 4-block CNN trained from scratch with `ImageDataGenerator` augmentation, balanced class weights, and early stopping.
+*   **Frameworks:** PyTorch, TensorFlow/Keras.
 *   **Multi-Label Classification:** Correctly handles images that can have multiple disease labels simultaneously using Binary Cross-Entropy with Logits Loss (`BCEWithLogitsLoss`).
 *   **Data Augmentation:**
     *   Random Resized Crop
@@ -123,8 +125,15 @@ your-project-root/
 
 ## Results
 
-The model's performance will be printed at the end of the training and evaluation phase. The script aims for high classification accuracy and F1-scores on the validation set. The original README mentioned "Achieves 97.5% validation accuracy"; this is a target and actual results may vary based on the specific training run, number of epochs, and compute resources.
+Validation results on the 20% validation split of the Plant Pathology 2020 training set (1,821 labeled images total):
 
----
+### ResNeXt-50 (`resnext50_32x4d`, PyTorch — 365 validation images)
+*   **Validation Macro-F1:** **0.88** (element-wise multi-label accuracy: 97.5%)
+*   **Per-class F1 / Precision / Recall:**
+    *   `healthy`: F1 0.961 | Precision 0.961 | Recall 0.961
+    *   `rust`: F1 0.984 | Precision 0.976 | Recall 0.992
+    *   `scab`: F1 0.961 | Precision 0.983 | Recall 0.941
+    *   `multiple_diseases` (minority class, 91/1,821 samples): F1 0.615 | Precision 0.571 | Recall 0.667
 
-This updated README should provide a good overview and guide for users of your project. Remember to adjust paths and any specific version numbers in `requirements.txt` as needed for your environment.
+### Custom 4-Block CNN (TensorFlow/Keras — 364 validation images)
+*   **Best Validation Accuracy (restored best `val_loss` checkpoint):** **84.9%** (Precision: 85.6%, Recall: 83.5%)
